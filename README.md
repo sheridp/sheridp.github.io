@@ -2,7 +2,7 @@
 
 A Zola site with a homepage, an About page, and a writing archive.
 
-Use [Zola 0.22.0 or newer](https://www.getzola.org/documentation/getting-started/installation/):
+Use [Zola](https://www.getzola.org/documentation/getting-started/installation/) 0.23.6 to match the deployment workflow:
 
 ```sh
 zola serve
@@ -21,3 +21,9 @@ description = "An optional summary for the post list."
 
 Post content goes here.
 ```
+
+## Publish to GitHub Pages
+
+The account-level site at [sheridp.github.io](https://sheridp.github.io/) deploys from the [sheridp/sheridp.github.io](https://github.com/sheridp/sheridp.github.io) repository. Put the Zola source on that repository's `main` branch and make it the default branch. In [Settings → Pages](https://github.com/sheridp/sheridp.github.io/settings/pages), set the publishing source to **GitHub Actions**.
+
+The [Pages workflow](./.github/workflows/pages.yml) builds and uploads `public/` as a Pages artifact on pushes to `main`. It can also be run manually from the [Actions tab](https://github.com/sheridp/sheridp.github.io/actions). No deployment branch or checked-in build output is needed.
