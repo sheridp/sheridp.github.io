@@ -17,8 +17,10 @@
       </a>
       <nav aria-label="Main navigation">
         {% set blog_url = get_url(path='@/blog/_index.md') %}
+        {% set finance_url = get_url(path='@/finance/_index.md') %}
         {% set about_url = get_url(path='@/about.md') %}
         <a href="{{ blog_url }}"{% if current_url is defined and current_url == blog_url %} aria-current="page"{% endif %}>Writing</a>
+        <a href="{{ finance_url }}"{% if current_url is defined and current_url == finance_url %} aria-current="page"{% endif %}>Finance</a>
         <a href="{{ about_url }}"{% if current_url is defined and current_url == about_url %} aria-current="page"{% endif %}>About</a>
       </nav>
     </div>

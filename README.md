@@ -1,6 +1,6 @@
 # Patrick Sheridan’s blog
 
-A Zola site with a homepage, an About page, and a writing archive.
+A Zola site with a homepage, an About page, and separate Writing and Finance archives.
 
 Use [Zola](https://www.getzola.org/documentation/getting-started/installation/) 0.23.6 to match the deployment workflow:
 
@@ -10,7 +10,7 @@ zola serve
 
 Open the URL printed by Zola to preview changes. Run `zola build` to generate the static site in `public/`. The production URL is set in [zola.toml](./zola.toml).
 
-Edit the bio and research interests in [content/about.md](./content/about.md). Add posts under [content/blog/](./content/blog/) with a title and date in their front matter:
+Edit the bio and research interests in [content/about.md](./content/about.md). Add Writing posts under [content/blog/](./content/blog/) and Finance posts under [content/finance/](./content/finance/), with a title and date in their front matter:
 
 ```markdown
 +++

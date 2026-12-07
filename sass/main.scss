@@ -389,6 +389,12 @@ h2 {
     width: calc(100% - 2rem);
   }
 
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+
   .hero,
   .home-section {
     grid-template-columns: 1fr;
