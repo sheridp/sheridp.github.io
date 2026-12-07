@@ -21,6 +21,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Build the retirement calculator WebAssembly module
+        env:
+          RUSTUP_TOOLCHAIN: '1.89.0'
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
+          sh scripts/build-retirement-wasm.sh
+
       - name: Check, build, and upload Pages artifact
         uses: getzola/github-pages@066755243e69f508fd1a74739fbf1a65f656c790
         with:
