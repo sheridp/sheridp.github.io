@@ -1,0 +1,252 @@
+{% extends "post.html" %}
+
+{% block assets %}
+  <link rel="stylesheet" href="{{ get_url(path='retirement.css') }}">
+  <script type="module" src="{{ get_url(path='finance/retirement/calculator.js') }}"></script>
+{% endblock assets %}
+
+{% block article_class %}reading-page retirement-post{% endblock article_class %}
+
+{% block after_content %}
+<div class="retirement">
+  <noscript><p>Enable JavaScript to run the WebAssembly calculator.</p></noscript>
+  <nav class="sim-nav" aria-label="Calculator sections">
+    <a href="#current-savings">Current Savings</a>
+    <a href="#income">Income</a>
+    <a href="#expenses">Expenses</a>
+    <a href="#projections">Projections</a>
+  </nav>
+  <div class="settings-bar">
+    <p class="sim-note" id="settings-status" role="status"></p>
+    <button type="button" class="sim-button" id="export-settings">Export settings as YAML</button>
+  </div>
+
+  <form id="retirement-form">
+    <section class="sim-panel" id="current-savings" aria-labelledby="current-savings-heading">
+      <div class="sim-section-heading">
+        <h2 id="current-savings-heading">Current Savings</h2>
+        <button type="button" class="sim-button" id="add-savings">Add savings item</button>
+      </div>
+      <p class="sim-note">Enter each starting balance and its expected annual return before inflation. Volatility measures how widely returns can vary; set it to 0% for a fixed-rate item.</p>
+      <div class="flow-list" id="savings-items"></div>
+    </section>
+
+    <section class="sim-panel" id="income" aria-labelledby="income-heading">
+      <div class="sim-section-heading">
+        <h2 id="income-heading">Income</h2>
+        <button type="button" class="sim-button" id="add-income">Add income</button>
+      </div>
+      <fieldset class="sim-item">
+        <legend data-field="heading">Take-home pay</legend>
+        <p class="sim-note">Enter your age as of the projection start month. Paychecks stop the month before your retirement age.</p>
+        <div class="sim-input-grid">
+          <label>Current age (years)
+            <input type="number" name="currentYears" min="0" max="120" step="1" value="42" required>
+          </label>
+          <label>Current age (additional months)
+            <input type="number" name="currentMonths" min="0" max="11" step="1" value="8" required>
+          </label>
+          <label>Retirement age (years)
+            <input type="number" name="retirementYears" min="0" max="120" step="1" value="65" required>
+          </label>
+          <label>Retirement age (additional months)
+            <input type="number" name="retirementMonths" min="0" max="11" step="1" value="8" required>
+          </label>
+          <label>Monthly take-home pay ($)
+            <input type="text" inputmode="decimal" name="takeHomePay" data-money-max="1000000000" value="9,100" required>
+          </label>
+        </div>
+        <label class="check-option">
+          <input type="checkbox" name="indexPay" checked>
+          Increase take-home pay with plan inflation
+        </label>
+        <p class="sim-note" id="pay-end"></p>
+      </fieldset>
+      <p class="sim-note">Use Add income for other payments, such as a pension or a bonus.</p>
+      <div class="flow-list" id="income-items"></div>
+
+      <fieldset class="social-security">
+        <legend>U.S. Social Security</legend>
+        <label class="check-option">
+          <input type="checkbox" name="includeSocialSecurity" aria-controls="social-security-fields" checked>
+          Include my retirement benefit
+        </label>
+        <fieldset id="social-security-fields" class="social-security-fields">
+          <legend class="sim-sr-only">Social Security benefit inputs</legend>
+          <p class="sim-note">Sign in to <a href="https://www.ssa.gov/myaccount/" target="_blank" rel="noopener">my Social Security</a> to check your credits and covered earnings. Enter gross pay subject to Social Security tax, not take-home pay.</p>
+          <div class="sim-input-grid">
+            <label>Current credits
+              <input type="number" name="currentCredits" min="0" max="480" step="1" value="40" required>
+            </label>
+            <label>Annual gross covered pay until retirement ($)
+              <input type="text" inputmode="decimal" name="coveredPay" data-money-max="1000000000" value="130,000" required>
+            </label>
+            <label>Claiming age (years)
+              <input type="number" name="claimYears" min="62" max="70" step="1" value="67" required>
+            </label>
+            <label>Claiming age (additional months)
+              <input type="number" name="claimMonths" min="0" max="11" step="1" value="0" required>
+            </label>
+            <label>Years with covered earnings before the start year
+              <input type="number" name="pastEarningYears" min="0" max="120" step="1" value="20" required>
+            </label>
+            <label>Average annual covered earnings for those years ($)
+              <input type="text" inputmode="decimal" name="averagePastEarnings" data-money-max="1000000000" value="95,000" required>
+            </label>
+            <label>Covered earnings already earned in the start year ($)
+              <input type="text" inputmode="decimal" name="startYearEarnings" data-money-max="1000000000" value="0" required>
+            </label>
+            <label>SSA monthly benefit at full retirement age ($, optional)
+              <input type="text" inputmode="decimal" name="fullBenefit" data-money-max="100000">
+            </label>
+          </div>
+          <label class="check-option">
+            <input type="checkbox" name="indexBenefit" checked>
+            Increase payments with plan inflation
+          </label>
+          <p class="sim-note">Use start-month dollars for all earnings and estimates. Leave the optional SSA estimate blank to calculate a benefit from earnings.</p>
+          <div aria-live="polite" aria-atomic="true">
+            <p id="credit-estimate" class="benefit-estimate"></p>
+            <p id="benefit-estimate" class="benefit-estimate"></p>
+          </div>
+        </fieldset>
+      </fieldset>
+    </section>
+
+    <section class="sim-panel" id="expenses" aria-labelledby="expenses-heading">
+      <div class="sim-section-heading">
+        <h2 id="expenses-heading">Expenses</h2>
+        <button type="button" class="sim-button" id="add-expense">Add expense</button>
+      </div>
+      <p class="sim-note">Add living costs and dated bills. For tuition paid once a year, choose Yearly and set the last payment month.</p>
+      <div class="flow-list" id="expense-items"></div>
+    </section>
+
+    <section class="sim-panel" id="projections" aria-labelledby="projections-heading">
+      <div class="sim-section-heading"><h2 id="projections-heading">Projections</h2></div>
+      <fieldset class="projection-inputs">
+        <legend>Planning assumptions</legend>
+        <div class="sim-input-grid">
+          <label>Start month
+            <input type="month" name="start" placeholder="YYYY-MM" min="1900-01" max="2300-12" value="2027-01" required>
+          </label>
+          <label>End month
+            <input type="month" name="end" placeholder="YYYY-MM" min="1900-01" max="2300-12" value="2080-12" required>
+          </label>
+          <label>Annual inflation (%)
+            <input type="number" name="inflation" min="-20" max="50" step="0.01" value="2.5" required>
+          </label>
+        </div>
+        <label class="check-option">
+          <input type="checkbox" name="realDollars" checked>
+          Show results in start-month dollars
+        </label>
+      </fieldset>
+
+      <p id="simulation-status" class="sim-status" role="status">Loading the WebAssembly model…</p>
+
+      <div id="simulation-results" hidden>
+        <p class="sim-note" id="projection-sample"></p>
+        <dl class="projection-metrics">
+          <div><dt>Median ending savings</dt><dd id="ending-savings"></dd></div>
+          <div><dt>Chance of any shortfall</dt><dd id="shortfall-probability"></dd></div>
+          <div><dt>Average total unpaid expenses</dt><dd id="total-shortfall"></dd></div>
+        </dl>
+        <figure class="projection-figure">
+          <figcaption>
+            <strong>Projected savings balance</strong>
+            <span id="chart-units"></span>
+          </figcaption>
+          <ul class="chart-key" aria-label="Balance percentiles">
+            <li><span class="chart-marker" aria-hidden="true"></span><span id="median-key"></span></li>
+            <li><span class="chart-marker chart-band" aria-hidden="true"></span><span id="range-key"></span></li>
+          </ul>
+          <p class="sim-note">The shaded band shows the middle 80% of simulated balances at each month, not the path of any one simulation.</p>
+          <canvas id="projection-chart" role="img" aria-label="Projected savings balance by month"></canvas>
+        </figure>
+        <div class="projection-table" role="region" aria-labelledby="annual-caption" tabindex="0">
+          <table>
+            <caption id="annual-caption">Annual breakdown · simulation averages</caption>
+            <thead>
+              <tr><th scope="col">Year</th><th scope="col">Income</th><th scope="col">Expenses</th><th scope="col" id="investment-column">Investment gain/loss</th><th scope="col">Ending savings</th><th scope="col">Unpaid expenses</th></tr>
+            </thead>
+            <tbody id="projection-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <details class="model-notes">
+        <summary>How the model works</summary>
+        <ul>
+          <li>Projection months include both endpoints. One-time items post once; recurring items begin in the first month and stop after their optional end month. All cash flows post after that month’s investment return.</li>
+          <li>Indexed amounts are entered in start-month dollars and grow with plan inflation. Unindexed amounts stay fixed in nominal dollars. Inflation-adjusted results convert each month’s amounts before totaling them and show investment gains or losses after changes in purchasing power.</li>
+          <li>The Monte Carlo model samples monthly returns from a lognormal growth model calibrated to each item’s expected annual return and annual return volatility. Monthly log returns are independent over time, with a 0.70 correlation between items that have nonzero volatility. A fixed random seed makes reruns reproducible. The model does not include market regime changes, taxes, fees, or borrowing.</li>
+          <li>After returns, the model splits surplus income or withdrawals across savings items in proportion to their balances. If all balances are zero, it splits surplus evenly. If there are no savings items, surplus is held in cash at 0%.</li>
+          <li>If savings and income cannot cover expenses, the model records the unpaid amount and sets the balance to zero. It does not carry debt into future months. The shortfall chance is the share of simulations with any unpaid expenses; the annual breakdown and average unpaid expenses include all simulations, including those without a shortfall.</li>
+          <li>Social Security credits use the <a href="https://www.ssa.gov/oact/cola/QC.html">2027 threshold</a> in constant dollars: one credit per $1,970 in covered earnings, up to four per calendar year. The model assumes steady monthly pay and, if necessary, delays payments until the month after you earn your 40th credit.</li>
+          <li>The benefit estimate uses the highest 35 years of modeled earnings before retirement or the first payment, whichever comes first. It uses the <a href="https://www.ssa.gov/oact/cola/cbb.html">2027 wage cap</a> and <a href="https://www.ssa.gov/oact/cola/bendpoints.html">benefit formula</a> as a proxy in constant dollars. A past earnings average stands in for your actual wage-indexed history. Future work after payments start does not trigger recalculation.</li>
+          <li>The model adjusts benefits for claiming age using full retirement ages for workers born in 1943 or later. It approximates cost-of-living increases with plan inflation if enabled. It does not model taxes, the earnings test, spousal or survivor benefits, or SSA’s day-of-birth and payment timing rules.</li>
+        </ul>
+      </details>
+    </section>
+  </form>
+
+  <template id="savings-item-template">
+    <fieldset class="sim-item">
+      <legend data-field="heading"></legend>
+      <div class="sim-input-grid">
+        <label>Name
+          <input type="text" data-field="name" maxlength="80">
+        </label>
+        <label>Current balance ($)
+          <input type="text" inputmode="decimal" data-field="balance" data-money-max="1000000000000" required>
+        </label>
+        <label>Expected annual return (%)
+          <input type="number" data-field="annual-return" min="-99" max="100" step="0.01" required>
+        </label>
+        <label>Annual return volatility (%)
+          <input type="number" data-field="volatility" min="0" max="100" step="0.01" required>
+        </label>
+      </div>
+      <div class="flow-actions savings-actions">
+        <button type="button" class="sim-button sim-remove" data-field="remove">Remove</button>
+      </div>
+    </fieldset>
+  </template>
+
+  <template id="cash-flow-template">
+    <fieldset class="sim-item">
+      <legend data-field="heading"></legend>
+      <div class="sim-input-grid">
+        <label class="flow-name">Name
+          <input type="text" data-field="name" maxlength="80">
+        </label>
+        <label>Amount per payment ($)
+          <input type="text" inputmode="decimal" data-field="amount" data-money-max="1000000000000" required>
+        </label>
+        <label>Frequency
+          <select data-field="frequency">
+            <option value="0">One time</option>
+            <option value="1">Monthly</option>
+            <option value="3">Quarterly</option>
+            <option value="12">Yearly</option>
+          </select>
+        </label>
+        <label data-field="first-label">First payment month
+          <input type="month" data-field="first" placeholder="YYYY-MM" min="1900-01" max="2300-12" required>
+        </label>
+        <label data-field="last-label">Last payment month (optional)
+          <input type="month" data-field="last" placeholder="YYYY-MM" min="1900-01" max="2300-12">
+        </label>
+      </div>
+      <div class="flow-actions">
+        <label class="check-option">
+          <input type="checkbox" data-field="indexed">
+          Increase with plan inflation
+        </label>
+        <button type="button" class="sim-button sim-remove" data-field="remove">Remove</button>
+      </div>
+    </fieldset>
+  </template>
+</div>
+{% endblock after_content %}

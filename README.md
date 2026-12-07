@@ -22,6 +22,18 @@ description = "An optional summary for the post list."
 Post content goes here.
 ```
 
+### Preview the retirement simulator
+
+With [Rust](https://rustup.rs/) installed, build the browser module before running Zola:
+
+```sh
+rustup target add wasm32-unknown-unknown
+sh scripts/build-retirement-wasm.sh
+zola serve --drafts
+```
+
+The draft is in the Finance archive when previews include drafts. Rebuild the module after changing the Rust code. Run the model tests with `cargo test --locked --manifest-path retirement-model/Cargo.toml`. The generated WebAssembly file is ignored by Git; run the same build script before packaging the simulator for deployment.
+
 ## Publish to GitHub Pages
 
 The account-level site at [sheridp.github.io](https://sheridp.github.io/) deploys from the [sheridp/sheridp.github.io](https://github.com/sheridp/sheridp.github.io) repository. Put the Zola source on that repository's `main` branch and make it the default branch. In [Settings → Pages](https://github.com/sheridp/sheridp.github.io/settings/pages), set the publishing source to **GitHub Actions**.
