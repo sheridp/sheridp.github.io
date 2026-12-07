@@ -1,0 +1,17 @@
+{% if posts %}
+  <ul class="post-list">
+    {% for post in posts %}
+      {% if limit is undefined or loop.index <= limit %}
+        <li>
+          <a class="post-title" href="{{ post.permalink }}">{{ post.title }}</a>
+          {% if post.date %}
+            <time class="post-date" datetime="{{ post.date | date(format='%Y-%m-%d') }}">{{ post.date | date(format="%B %-d, %Y") }}</time>
+          {% endif %}
+          {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty-state">No posts yet.</p>
+{% endif %}

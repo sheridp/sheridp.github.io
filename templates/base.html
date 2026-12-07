@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ config.default_language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
+  <link rel="stylesheet" href="{{ get_url(path='main.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ get_url(path='') }}">
+        <span class="monogram" aria-hidden="true">PS</span>
+        {{ config.title }}
+      </a>
+      <nav aria-label="Main navigation">
+        {% set blog_url = get_url(path='@/blog/_index.md') %}
+        {% set about_url = get_url(path='@/about.md') %}
+        <a href="{{ blog_url }}"{% if current_url is defined and current_url == blog_url %} aria-current="page"{% endif %}>Writing</a>
+        <a href="{{ about_url }}"{% if current_url is defined and current_url == about_url %} aria-current="page"{% endif %}>About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    {% block content %}{% endblock content %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>{{ config.title }}</span>
+      <span>{{ config.extra.location }}</span>
+    </div>
+  </footer>
+</body>
+</html>

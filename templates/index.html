@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" aria-labelledby="intro">
+  <div>
+    <p class="eyebrow">Computer architecture &amp; systems research</p>
+    <h1 id="intro">Patrick<br>Sheridan<span>.</span></h1>
+    <p class="hero-summary">I design and model computing systems, from the chips that run AI workloads to the memory and storage that keep them fed.</p>
+    <a class="button" href="{{ get_url(path='@/about.md') }}">About me</a>
+  </div>
+  <div class="architecture" aria-hidden="true">
+    <div class="architecture-corner top-left"></div>
+    <div class="architecture-corner bottom-right"></div>
+    <div class="bus bus-top"></div>
+    <div class="bus bus-bottom"></div>
+    <div class="architecture-stack">
+      <span class="component compute">Compute</span>
+      <span class="component memory">Memory</span>
+      <span class="component storage">Storage</span>
+    </div>
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="interests">
+  <div>
+    <h2 id="interests">Research interests</h2>
+    <a class="text-link" href="{{ get_url(path='@/about.md') }}#research-interests">More about my research</a>
+  </div>
+  <ul class="interest-list">
+    <li>AI accelerators &amp; hardware/software co-design</li>
+    <li>Memory &amp; storage systems</li>
+    <li>Performance modeling &amp; simulation</li>
+    <li>Emerging memories &amp; neuromorphic computing</li>
+  </ul>
+</section>
+
+{% set writing = get_section(path="blog/_index.md") %}
+<section class="home-section" aria-labelledby="writing">
+  <div>
+    <h2 id="writing">Writing</h2>
+    {% if writing.pages %}
+      <a class="text-link" href="{{ writing.permalink }}">All posts</a>
+    {% endif %}
+  </div>
+  <div>
+    {% set posts = writing.pages %}
+    {% set limit = 3 %}
+    {% include "post-list.html" %}
+  </div>
+</section>
+{% endblock content %}

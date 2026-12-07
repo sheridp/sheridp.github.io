@@ -1,0 +1,8 @@
+{% extends "page.html" %}
+
+{% block page_meta %}
+  {% if page.date %}
+    <time class="post-date" datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%B %-d, %Y") }}</time>
+  {% endif %}
+  {{ super() }}
+{% endblock page_meta %}
