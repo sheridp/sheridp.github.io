@@ -4,7 +4,7 @@
 {% block description %}{{ page.description | default(value=config.description) }}{% endblock description %}
 
 {% block content %}
-<article class="reading-page">
+<article class="{% block article_class %}reading-page{% endblock article_class %}">
   <header class="page-heading">
     <h1>{{ page.title }}</h1>
     {% block page_meta %}
@@ -12,5 +12,6 @@
     {% endblock page_meta %}
   </header>
   <div class="prose">{{ page.content | safe }}</div>
+  {% block after_content %}{% endblock after_content %}
 </article>
 {% endblock content %}
